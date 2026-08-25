@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Atelier | Curated essentials</title>
+	<style>
+		@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
+
+		:root {
+			--ink: #17201e;
+			--muted: #69736f;
+			--paper: #f7f5ef;
+			--surface: #fffdf8;
+			--line: #deddd5;
+			--green: #24594b;
+			--gold: #c48b3d;
+			--coral: #e97b5f;
+			--shadow: 0 18px 50px rgba(23, 32, 30, .08);
+		}
+
+		* { box-sizing: border-box; }
+		body { margin: 0; background: var(--paper); color: var(--ink); font-family: 'DM Sans', sans-serif; }
+		button, input, select { font: inherit; }
+		button { cursor: pointer; }
+		.topline { background: var(--green); color: #f4f1e8; font-size: 12px; letter-spacing: .08em; padding: 9px 6%; text-align: center; }
+		header { align-items: center; display: flex; justify-content: space-between; padding: 26px 6%; }
+		.brand { color: var(--ink); font-family: 'Playfair Display', serif; font-size: 30px; letter-spacing: -.03em; text-decoration: none; }
+		.brand span { color: var(--coral); }
+		.header-actions { align-items: center; display: flex; gap: 14px; }
+		.search { align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 2px; display: flex; padding: 0 12px; width: min(280px, 34vw); }
+		.search svg { color: var(--muted); flex: 0 0 auto; }
+		.search input { background: transparent; border: 0; color: var(--ink); min-width: 0; outline: 0; padding: 11px 8px; width: 100%; }
+		.cart-button { align-items: center; background: var(--ink); border: 0; color: white; display: flex; gap: 9px; padding: 12px 15px; }
+		.cart-count { align-items: center; background: var(--coral); border-radius: 50%; display: inline-flex; font-size: 11px; height: 20px; justify-content: center; width: 20px; }
+		.hero { background: #e9e3d4; display: grid; grid-template-columns: 1.15fr .85fr; margin: 0 6%; min-height: 295px; overflow: hidden; position: relative; }
+		.hero-copy { padding: clamp(30px, 6vw, 74px); position: relative; z-index: 1; }
+		.eyebrow { color: var(--coral); font-size: 12px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+		h1 { font-family: 'Playfair Display', serif; font-size: clamp(40px, 5.5vw, 70px); line-height: .98; margin: 14px 0 19px; max-width: 600px; }
+		.hero-copy p { color: #56605c; line-height: 1.6; margin: 0; max-width: 410px; }
+		.hero-art { align-items: center; display: flex; justify-content: center; overflow: hidden; }
+		.hero-art::before, .hero-art::after { border-radius: 50%; content: ''; position: absolute; }
+		.hero-art::before { background: var(--gold); height: 290px; right: 9%; width: 290px; }
+		.hero-art::after { background: #668d7c; height: 155px; right: 19%; width: 155px; }
+		.hero-art span { color: rgba(255,255,255,.75); font-size: 80px; font-weight: 700; letter-spacing: -.1em; position: relative; z-index: 1; }
+		main { margin: 62px 6% 80px; }
+		.toolbar { align-items: end; display: flex; justify-content: space-between; margin-bottom: 24px; }
+		.section-title { font-family: 'Playfair Display', serif; font-size: 30px; margin: 0; }
+		.result-count { color: var(--muted); font-size: 13px; margin: 7px 0 0; }
+		.sort { background: transparent; border: 1px solid var(--line); color: var(--ink); padding: 10px 35px 10px 12px; }
+		.categories { display: flex; gap: 9px; margin-bottom: 30px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+		.categories::-webkit-scrollbar { display: none; }
+		.category { background: transparent; border: 1px solid var(--line); color: var(--muted); padding: 9px 15px; text-transform: capitalize; white-space: nowrap; }
+		.category.active, .category:hover { background: var(--green); border-color: var(--green); color: white; }
+		.grid { display: grid; gap: 26px 18px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+		.product { min-width: 0; }
+		.product-image { align-items: center; background: var(--surface); display: flex; height: 290px; justify-content: center; overflow: hidden; padding: 30px; position: relative; }
+		.product-image img { height: 100%; mix-blend-mode: multiply; object-fit: contain; transition: transform .35s ease; width: 100%; }
+		.product:hover .product-image img { transform: scale(1.06); }
+		.quick-add { background: var(--ink); border: 0; bottom: 12px; color: white; opacity: 0; padding: 11px; position: absolute; transform: translateY(8px); transition: .2s ease; width: calc(100% - 24px); }
+		.product:hover .quick-add, .quick-add:focus { opacity: 1; transform: translateY(0); }
+		.product-category { color: var(--muted); font-size: 11px; letter-spacing: .1em; margin: 15px 0 7px; text-transform: uppercase; }
+		.product-name { font-size: 15px; font-weight: 600; line-height: 1.35; margin: 0; }
+		.product-meta { align-items: center; display: flex; justify-content: space-between; margin-top: 10px; }
+		.price { color: var(--green); font-weight: 700; }
+		.rating { color: var(--gold); font-size: 12px; }
+		.loading, .empty { color: var(--muted); grid-column: 1/-1; padding: 55px 0; text-align: center; }
+		.spinner { animation: spin 1s linear infinite; border: 2px solid var(--line); border-radius: 50%; border-top-color: var(--coral); display: inline-block; height: 25px; margin-bottom: 14px; width: 25px; }
+		@keyframes spin { to { transform: rotate(360deg); } }
+		.drawer-backdrop { background: rgba(23,32,30,.35); inset: 0; opacity: 0; pointer-events: none; position: fixed; transition: opacity .25s; z-index: 4; }
+		.drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+		.drawer { background: var(--surface); bottom: 0; max-width: 410px; padding: 26px; position: fixed; right: 0; top: 0; transform: translateX(100%); transition: transform .3s ease; width: 100%; z-index: 5; }
+		.drawer.open { transform: translateX(0); }
+		.drawer-head { align-items: center; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; padding-bottom: 20px; }
+		.drawer h2 { font-family: 'Playfair Display', serif; margin: 0; }
+		.close { background: transparent; border: 0; font-size: 25px; }
+		.cart-items { max-height: calc(100vh - 180px); overflow-y: auto; }
+		.cart-item { border-bottom: 1px solid var(--line); display: grid; gap: 12px; grid-template-columns: 58px 1fr auto; padding: 18px 0; }
+		.cart-item img { height: 58px; object-fit: contain; width: 58px; }
+		.cart-item h3 { font-size: 13px; line-height: 1.35; margin: 0 0 8px; }
+		.cart-item p { color: var(--green); font-size: 13px; font-weight: 700; margin: 0; }
+		.remove { background: none; border: 0; color: var(--muted); font-size: 12px; height: fit-content; padding: 0; }
+		.cart-total { border-top: 2px solid var(--ink); display: flex; font-weight: 700; justify-content: space-between; margin-top: 18px; padding-top: 17px; }
+		@media (max-width: 850px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .product-image { height: 240px; } }
+		@media (max-width: 620px) { header { padding: 20px 5%; } .brand { font-size: 25px; } .search { width: 42px; } .search input { display: none; } .hero { grid-template-columns: 1fr; margin: 0 5%; } .hero-art { display: none; } main { margin: 44px 5% 60px; } .toolbar { align-items: start; gap: 15px; } .sort { max-width: 130px; } .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 25px 12px; } .product-image { height: 190px; padding: 20px; } .product-name { font-size: 14px; } }
+	</style>
+</head>
+<body>
+	<div class="topline">COMPLIMENTARY SHIPPING ON ORDERS OVER $75</div>
+	<header>
+		<a class="brand" href="#">atelier<span>.</span></a>
+		<div class="header-actions">
+			<label class="search" aria-label="Search products">
+				<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+				<input id="searchInput" type="search" placeholder="Search pieces...">
+			</label>
+			<button class="cart-button" id="cartButton" aria-label="Open shopping bag">Bag <span class="cart-count" id="cartCount">0</span></button>
+		</div>
+	</header>
+	<section class="hero" aria-label="Seasonal collection">
+		<div class="hero-copy"><div class="eyebrow">The everyday edit</div><h1>Objects with a point of view.</h1><p>Thoughtful pieces for living, wearing, and giving. Discover our handpicked edit from around the world.</p></div>
+		<div class="hero-art" aria-hidden="true"><span>✦</span></div>
+	</section>
+	<main>
+		<div class="toolbar"><div><h2 class="section-title">The collection</h2><p class="result-count" id="resultCount">Finding your next favorite...</p></div><select class="sort" id="sortSelect" aria-label="Sort products"><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="rating">Top rated</option></select></div>
+		<nav class="categories" id="categories" aria-label="Product categories"></nav>
+		<section class="grid" id="productGrid"><div class="loading"><span class="spinner"></span><br>Gathering the collection...</div></section>
+	</main>
+	<div class="drawer-backdrop" id="backdrop"></div>
+	<aside class="drawer" id="drawer" aria-label="Shopping bag" aria-hidden="true"><div class="drawer-head"><h2>Your bag</h2><button class="close" id="closeCart" aria-label="Close shopping bag">&times;</button></div><div class="cart-items" id="cartItems"></div><div class="cart-total"><span>Total</span><span id="cartTotal">$0.00</span></div></aside>
+	<script>
+		const API_URL = 'https://fakestoreapi.com/products';
+		const state = { products: [], category: 'all', query: '', sort: 'featured', cart: [] };
+		const grid = document.getElementById('productGrid');
+		const categories = document.getElementById('categories');
+		const resultCount = document.getElementById('resultCount');
+
+		async function loadProducts() {
+			try {
+				const response = await fetch(API_URL);
+				if (!response.ok) throw new Error('Could not load products');
+				state.products = await response.json();
+				renderCategories();
+				renderProducts();
+			} catch (error) {
+				grid.innerHTML = '<div class="empty">We could not reach the collection right now. Please refresh to try again.</div>';
+				resultCount.textContent = 'The collection is taking a quiet moment.';
+			}
+		}
+
+		function renderCategories() {
+			const uniqueCategories = ['all', ...new Set(state.products.map(product => product.category))];
+			categories.innerHTML = uniqueCategories.map(category => `<button class="category ${state.category === category ? 'active' : ''}" data-category="${category}">${category === 'all' ? 'All pieces' : category}</button>`).join('');
+		}
+
+		function getVisibleProducts() {
+			const query = state.query.toLowerCase();
+			const visible = state.products.filter(product => (state.category === 'all' || product.category === state.category) && product.title.toLowerCase().includes(query));
+			return visible.sort((a, b) => state.sort === 'price-low' ? a.price - b.price : state.sort === 'price-high' ? b.price - a.price : state.sort === 'rating' ? b.rating.rate - a.rating.rate : a.id - b.id);
+		}
+
+		function renderProducts() {
+			const products = getVisibleProducts();
+			resultCount.textContent = `${products.length} ${products.length === 1 ? 'piece' : 'pieces'} to explore`;
+			grid.innerHTML = products.length ? products.map(product => `<article class="product"><div class="product-image"><img src="${product.image}" alt="${product.title}" loading="lazy"><button class="quick-add" data-add="${product.id}">Add to bag</button></div><p class="product-category">${product.category}</p><h3 class="product-name">${product.title}</h3><div class="product-meta"><span class="price">$${product.price.toFixed(2)}</span><span class="rating">★ ${product.rating.rate} <span style="color:var(--muted)">(${product.rating.count})</span></span></div></article>`).join('') : '<div class="empty">No pieces match that search.</div>';
+		}
+
+		function renderCart() {
+			const total = state.cart.reduce((sum, product) => sum + product.price, 0);
+			document.getElementById('cartCount').textContent = state.cart.length;
+			document.getElementById('cartTotal').textContent = `$${total.toFixed(2)}`;
+			document.getElementById('cartItems').innerHTML = state.cart.length ? state.cart.map((product, index) => `<div class="cart-item"><img src="${product.image}" alt=""><div><h3>${product.title}</h3><p>$${product.price.toFixed(2)}</p></div><button class="remove" data-remove="${index}">Remove</button></div>`).join('') : '<div class="empty">Your bag is waiting for something special.</div>';
+		}
+
+		function toggleCart(open) { document.getElementById('drawer').classList.toggle('open', open); document.getElementById('backdrop').classList.toggle('open', open); document.getElementById('drawer').setAttribute('aria-hidden', String(!open)); }
+		categories.addEventListener('click', event => { if (!event.target.matches('.category')) return; state.category = event.target.dataset.category; renderCategories(); renderProducts(); });
+		grid.addEventListener('click', event => { const button = event.target.closest('[data-add]'); if (!button) return; const product = state.products.find(item => item.id === Number(button.dataset.add)); state.cart.push(product); renderCart(); toggleCart(true); });
+		document.getElementById('cartItems').addEventListener('click', event => { if (!event.target.matches('[data-remove]')) return; state.cart.splice(Number(event.target.dataset.remove), 1); renderCart(); });
+		document.getElementById('searchInput').addEventListener('input', event => { state.query = event.target.value; renderProducts(); });
+		document.getElementById('sortSelect').addEventListener('change', event => { state.sort = event.target.value; renderProducts(); });
+		document.getElementById('cartButton').addEventListener('click', () => toggleCart(true));
+		document.getElementById('closeCart').addEventListener('click', () => toggleCart(false));
+		document.getElementById('backdrop').addEventListener('click', () => toggleCart(false));
+		loadProducts();
+	</script>
+</body>
+</html>
